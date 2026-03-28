@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Reflection — SelfMastery.Art</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #3A4A32;
+    --sage-mid: #5A6E50;
+    --sage-light: #8A9E80;
+    --sage-mist: #C8D4C0;
+    --pearl: #F5F3EF;
+    --pearl-warm: #FAFAF8;
+    --stone: #9A9690;
+    --ink: #2C2C28;
+    --border: rgba(58,74,50,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--pearl);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  aside {
+    width: 260px;
+    min-height: 100vh;
+    background: var(--sage);
+    color: var(--pearl);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-header {
+    padding: 32px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage-mist);
+    margin-bottom: 6px;
+  }
+
+  .sidebar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--pearl-warm);
+  }
+
+  .new-btn {
+    margin: 20px 24px;
+    background: rgba(255,255,255,0.12);
+    color: var(--pearl);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 16px;
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    width: calc(100% - 48px);
+    transition: background 0.2s;
+    border-radius: 2px;
+  }
+  .new-btn:hover { background: rgba(255,255,255,0.2); }
+
+  .sessions-label {
+    padding: 0 24px 8px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+  }
+
+  .session-list { flex: 1; }
+
+  .session-item {
+    padding: 12px 24px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .session-item:hover { background: rgba(255,255,255,0.06); }
+  .session-item.active {
+    background: rgba(255,255,255,0.1);
+    border-left-color: var(--sage-mist);
+  }
+
+  .session-item-client {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--pearl-warm);
+    margin-bottom: 2px;
+  }
+
+  .session-item-meta {
+    font-size: 11px;
+    color: var(--sage-light);
+    font-weight: 300;
+  }
+
+  .delete-btn {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--sage-light);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 0 0 8px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .session-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: #d4a0a0; }
+
+  /* MAIN */
+  main {
+    margin-left: 260px;
+    flex: 1;
+    padding: 48px 60px 80px;
+    max-width: 900px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .autosave-indicator {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--stone);
+    letter-spacing: 0.05em;
+  }
+
+  .action-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--sage-mid);
+    padding: 8px 18px;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .action-btn.send-btn {
+    background: var(--sage);
+    color: var(--pearl);
+    border-color: var(--sage);
+  }
+  .action-btn.send-btn:hover { background: var(--sage-mid); border-color: var(--sage-mid); }
+  .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* META ROW */
+  .meta-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 180px;
+    gap: 20px;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* SECTION GROUPS */
+  .section-group { margin-bottom: 48px; }
+
+  .section-group-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--sage);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* FIELDS */
+  .field { margin-bottom: 28px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sage-mid);
+    margin-bottom: 6px;
+  }
+
+  .field .sublabel {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--stone);
+    text-transform: none;
+    letter-spacing: 0;
+    display: block;
+    margin-bottom: 8px;
+    margin-top: -2px;
+  }
+
+  .content-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage-mid);
+    background: rgba(58,74,50,0.07);
+    border: 1px solid rgba(58,74,50,0.18);
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    background: var(--pearl-warm);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--sage-mist);
+    padding: 12px 14px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+    border-radius: 0;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus,
+  input[type="date"]:focus,
+  input[type="number"]:focus,
+  textarea:focus {
+    border-bottom-color: var(--sage);
+    background: #fff;
+  }
+  textarea { min-height: 90px; line-height: 1.7; }
+  textarea.tall { min-height: 130px; }
+  textarea.short { min-height: 60px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--sage);
+    color: var(--pearl);
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    padding: 14px 22px;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: #7a4040; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 80px 40px; color: var(--stone); }
+  .empty-state h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--sage-mid);
+    margin-bottom: 12px;
+  }
+  .empty-state p { font-size: 14px; font-weight: 300; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="sidebar-header">
+    <div class="sidebar-brand">SelfMastery.Art</div>
+    <div class="sidebar-title">Session<br>Reflections</div>
+  </div>
+  <button class="new-btn" onclick="newSession()">+ New Session</button>
+  <div class="sessions-label">Saved Sessions</div>
+  <div class="session-list" id="sessionList"></div>
+</aside>
+
+<main id="mainArea">
+  <div class="empty-state">
+    <h2>Your reflection space</h2>
+    <p>Start a new session or select one from the list.<br>Everything saves automatically in your browser.</p>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'selfmastery_sessions';
+let currentSessionId = null;
+let autosaveTimer = null;
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveSession(id, data) {
+  const s = getSessions(); s[id] = data;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+}
+function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  const s = getSessions(); delete s[id];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  renderSidebar();
+  if (currentSessionId === id) { currentSessionId = null; renderEmptyState(); }
+}
+function generateId() { return 'session_' + Date.now(); }
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+function renderSidebar() {
+  const sessions = getSessions();
+  const list = document.getElementById('sessionList');
+  const ids = Object.keys(sessions).sort((a,b) => b.localeCompare(a));
+  if (!ids.length) {
+    list.innerHTML = '<div style="padding:12px 24px;font-size:12px;color:rgba(255,255,255,0.3);font-weight:300;">No sessions yet</div>';
+    return;
+  }
+  list.innerHTML = ids.map(id => {
+    const s = sessions[id];
+    const client = s.clientName || 'Unnamed client';
+    const num = s.sessionNum ? '#' + s.sessionNum : '';
+    const date = s.date || '';
+    const active = id === currentSessionId ? ' active' : '';
+    return `<div class="session-item${active}" onclick="loadSession('${id}')">
+      <button class="delete-btn" onclick="event.stopPropagation();deleteSession('${id}')">×</button>
+      <div class="session-item-client">${client}</div>
+      <div class="session-item-meta">${[num,date].filter(Boolean).join(' · ')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderEmptyState() {
+  document.getElementById('mainArea').innerHTML = `
+    <div class="empty-state">
+      <h2>Your reflection space</h2>
+      <p>Start a new session or select one from the list.<br>Everything saves automatically in your browser.</p>
+    </div>`;
+}
+
+function newSession() {
+  currentSessionId = generateId();
+  saveSession(currentSessionId, {});
+  renderSidebar();
+  renderForm({});
+}
+
+function loadSession(id) {
+  currentSessionId = id;
+  renderSidebar();
+  renderForm(getSessions()[id] || {});
+}
+
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  const ind = document.getElementById('autosaveIndicator');
+  if (ind) ind.textContent = 'Saving…';
+  autosaveTimer = setTimeout(() => {
+    collectAndSave();
+    if (ind) ind.textContent = 'Saved';
+    setTimeout(() => { if (ind) ind.textContent = ''; }, 2000);
+  }, 800);
+}
+
+function collectAndSave() {
+  if (!currentSessionId) return null;
+  const data = {};
+  document.querySelectorAll('[data-field]').forEach(el => { data[el.dataset.field] = el.value; });
+  saveSession(currentSessionId, data);
+  renderSidebar();
+  return data;
+}
+
+function buildEmailBody(data) {
+  const v = k => (data[k] && data[k].trim()) ? data[k].trim() : '—';
+  return [
+    'SESSION REFLECTION — SelfMastery.Art',
+    '─'.repeat(52),
+    'Client: ' + v('clientName') + '   |   Session #' + v('sessionNum') + '   |   Date: ' + v('date'),
+    '',
+    '━━ THE CONTEXT',
+    'Reason / situation / symptoms:',
+    v('reason'),
+    '',
+    '━━ THE PROBLEM',
+    'Trigger (client\'s words):',
+    v('trigger'),
+    '',
+    'Myth or ineffective approach they arrived with:',
+    v('myth'),
+    '',
+    'Unwanted state — Point A:',
+    v('pointA'),
+    '',
+    '━━ THE GOAL',
+    'Desired state — Point B:',
+    v('pointB'),
+    '',
+    '━━ THE WORK',
+    'Means of intervention:',
+    v('intervention'),
+    '',
+    'Rationale:',
+    v('rationale'),
+    '',
+    'Methodology element active here (TCM / OA / ASE / Soma):',
+    v('methodology'),
+    '',
+    'Feelings before / after the session:',
+    v('feelingsBefore'),
+    '',
+    '━━ THE RESULT',
+    'Client\'s response / outcome:',
+    v('outcome'),
+    '',
+    'The turning point moment:',
+    v('turningPoint'),
+    '',
+    'Could conventional coaching/therapy reach this? Why/why not:',
+    v('comparison'),
+    '',
+    'Client quote from the session:',
+    v('clientQuote'),
+    '',
+    '━━ NEXT STEPS',
+    'Action client committed to:',
+    v('nextSteps'),
+    '',
+    'Ecological check:',
+    v('ecological'),
+    '',
+    '━━ REAL POINT B',
+    'Client\'s actual state at the end of the session:',
+    v('realPointB'),
+    '',
+    '━━ FOLLOW-UP',
+    'Recommendations / practice / accountability:',
+    v('followUp'),
+    '',
+    '━━ CONTENT MATERIAL',
+    'Non-obvious reframe or insight introduced:',
+    v('reframe'),
+    '',
+    'What you\'d tell another coach about this case:',
+    v('forCoach'),
+    '',
+    '━━ REFLECTION',
+    'Overall impression:',
+    v('impression'),
+    '',
+    'What can be improved:',
+    v('improvements'),
+    '',
+    'Professional insight (as coach):',
+    v('professionalInsight'),
+    '',
+    'Personal insight (as person):',
+    v('personalInsight'),
+  ].join('\n');
+}
+
+function sendEmail() {
+  const data = collectAndSave();
+  if (!data) return;
+
+  const client = data.clientName || 'Unnamed';
+  const num = data.sessionNum ? ' #' + data.sessionNum : '';
+  const date = data.date ? ' · ' + data.date : '';
+  const subject = 'Session Reflection · ' + client + num + date;
+  const body = buildEmailBody(data);
+
+  const btn = document.getElementById('sendBtn');
+  btn.textContent = 'Sending…';
+  btn.disabled = true;
+
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      access_key: '5377b998-db6f-4f9e-82ae-0c2c00094b71',
+      subject: subject,
+      from_name: 'SelfMastery.Art · Session Reflection',
+      message: body
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.success) {
+      showToast('✓ Sent to inna.shevchenko@gmail.com');
+    } else {
+      showToast('Send failed — please try again.', true);
+    }
+    btn.textContent = 'Send to email';
+    btn.disabled = false;
+  })
+  .catch(() => {
+    showToast('Connection error — please try again.', true);
+    btn.textContent = 'Send to email';
+    btn.disabled = false;
+  });
+}
+
+/* ── FIELD BUILDERS ── */
+function f(field, label, sublabel, cls, tag) {
+  const tagHtml = tag ? `<span class="content-tag">→ ${tag}</span><br>` : '';
+  return `<div class="field">
+    <label>${label}</label>
+    ${sublabel ? `<span class="sublabel">${sublabel}</span>` : ''}
+    ${tagHtml}
+    <textarea data-field="${field}" class="${cls||''}" oninput="scheduleAutosave()"></textarea>
+  </div>`;
+}
+function fi(field, label, type) {
+  return `<div class="field">
+    <label>${label}</label>
+    <input type="${type||'text'}" data-field="${field}" oninput="scheduleAutosave()">
+  </div>`;
+}
+
+function renderForm(data) {
+  document.getElementById('mainArea').innerHTML = `
+    <div class="top-bar">
+      <span class="autosave-indicator" id="autosaveIndicator"></span>
+      <button class="action-btn send-btn" id="sendBtn" onclick="sendEmail()">Send to email</button>
+    </div>
+
+    <div class="meta-row">
+      ${fi('clientName','Client Name')}
+      ${fi('sessionNum','Session #','number')}
+      ${fi('date','Date','date')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">The Context</div>
+      ${f('reason','Reason for coming. Life situation, context, symptoms.','What brought them here. What they said out loud.')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">The Problem</div>
+      ${f('trigger','Trigger','In the client\'s own words, if stated.','short')}
+      ${f('myth','Myth or ineffective approach they arrived with','What belief or strategy were they relying on that doesn\'t work?','short','problem actualization content')}
+      ${f('pointA','Unwanted state — Point A','Client\'s words. The behavior, pattern, or feeling they want to leave.','short')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">The Goal</div>
+      ${f('pointB','Desired state — Point B','New behavior, conditions, or feeling the client hopes for.','short')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">The Work</div>
+      ${f('intervention','Means of intervention','What you did. The path.')}
+      ${f('rationale','Rationale','Why you chose to intervene this way.')}
+      ${f('methodology','Which element of your methodology was the active ingredient?','TCM level / Open Awareness / ASE / Soma Centred OA — and how specifically.','','product demonstration content')}
+      ${f('feelingsBefore','How you felt before and after the session','Your inner state, atmosphere, what was present in the room.','short','working process content')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">The Result</div>
+      ${f('outcome','Client\'s response to the intervention / outcome of the session','')}
+      ${f('turningPoint','The turning point moment','What exactly shifted, and how. The precise instant or exchange.','short','benefits demonstration content')}
+      ${f('comparison','Could conventional coaching or therapy have reached this? Why / why not?','','short','objection handling content')}
+      ${f('clientQuote','A direct quote or paraphrase from the client about the experience','','short','review / testimonial content')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">Next Steps</div>
+      ${f('nextSteps','Action the client committed to','','short')}
+      ${f('ecological','How you checked if the next steps will be ecological','','short')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">Real Point B</div>
+      ${f('realPointB','Client\'s actual state at the end of the session','Observed — body, tone, words.','short')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">Follow-Up</div>
+      ${f('followUp','Recommendations — ongoing practice, accountability, next contact','')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">Content Material</div>
+      <div class="section-label">For expertise &amp; product content</div>
+      ${f('reframe','Non-obvious reframe or insight you introduced','The thing most people wouldn\'t say. Your specific angle.','','expert useful content')}
+      ${f('forCoach','What you\'d tell another coach about handling this type of case','One clear professional takeaway.','short','situation breakdown content')}
+    </div>
+
+    <div class="section-group">
+      <div class="section-group-title">Reflection</div>
+      ${f('impression','Overall impression of how the session went','')}
+      ${f('improvements','What can be improved?','')}
+      ${f('professionalInsight','What you learned about yourself as a coach','Professional insight.','tall')}
+      ${f('personalInsight','What you learned about yourself as a person','Personal insight.','tall')}
+    </div>
+  `;
+
+  document.querySelectorAll('[data-field]').forEach(el => {
+    if (data[el.dataset.field]) el.value = data[el.dataset.field];
+  });
+}
+
+renderSidebar();
+</script>
+</body>
+</html>
